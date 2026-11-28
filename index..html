@@ -1,0 +1,930 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EDU QUIZ</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ --bg:#f3f5fb;--card:#fff;--text:#202944;
+ --muted:#77819a;--border:#e6e9f2;--main:#635bdb
+}
+body{margin:0;font-family:Arial;background:var(--bg);color:var(--text)}
+body.dark{--bg:#111827;--card:#1f2937;--text:#f8fafc;--muted:#aab4c5;--border:#374151}
+button{border:0;border-radius:9px;padding:11px 15px;background:var(--main);color:white;cursor:pointer}
+button:hover{opacity:.85}
+input,select{width:100%;padding:12px;border:1px solid var(--border);border-radius:9px;background:var(--card);color:var(--text);margin:7px 0 13px}
+h1,h2,h3{margin-top:0}
+small,.muted{color:var(--muted)}
+.hidden{display:none!important}
+#choose{min-height:100vh;background:linear-gradient(135deg,#25205e,#635bdb,#13a88c);display:flex;align-items:center;justify-content:center;padding:25px}
+.welcome{width:100%;max-width:1100px;text-align:center;color:white}
+.logo{font-size:42px;font-weight:bold}
+.role-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-top:35px}
+.role{background:white;color:#202944;padding:25px 15px;border-radius:18px;cursor:pointer;box-shadow:0 12px 35px #15134b44;transition:.2s}
+.role:hover{transform:translateY(-5px)}
+.role .emoji{font-size:42px}
+.role button{width:100%;margin-top:12px}
+.admin-btn{background:#635bdb}
+.teacher-btn{background:#0caa83}
+.student-btn{background:#ed8c32}
+.parent-btn{background:#e05b9c}
+header{background:var(--card);padding:15px 4%;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-size:23px;font-weight:bold;color:var(--main)}
+.header-right{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.layout{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 65px)}
+.sidebar{background:var(--card);border-right:1px solid var(--border);padding:20px 13px}
+.userbox{background:var(--bg);padding:15px;border-radius:12px;margin-bottom:18px}
+.userbox strong{display:block;margin-bottom:6px}
+.menu button{width:100%;text-align:left;margin:4px 0;background:transparent;color:var(--text)}
+.menu button.active,.menu button:hover{background:#635bdb18;color:var(--main)}
+main{padding:25px;min-width:0}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:22px}
+.card,.panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px}
+.stat{font-size:28px;font-weight:bold;margin-top:10px}
+.panel{margin-bottom:18px}
+.tag{display:inline-block;background:#635bdb18;color:var(--main);padding:5px 9px;border-radius:20px;font-size:12px;margin:3px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.green{background:#0caa83}
+.orange{background:#ed8c32}
+.danger{background:#dc465c}
+.gray{background:#64748b}
+.pink{background:#e05b9c}
+.question{padding:15px;border:1px solid var(--border);border-radius:10px;margin:12px 0}
+.option{display:block;padding:10px;margin:6px 0;background:var(--bg);border-radius:8px;cursor:pointer}
+.option input{width:auto;margin:0 8px 0 0}
+.timer{font-size:21px;color:#e05252;font-weight:bold;margin:12px 0}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:550px}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--border)}
+footer{text-align:center;color:var(--muted);padding:20px}
+.progress{height:9px;background:var(--border);border-radius:20px;overflow:hidden;margin-top:8px}
+.progress div{height:100%;background:#0caa83}
+@media(max-width:950px){
+ .role-grid{grid-template-columns:repeat(2,1fr)}
+ .layout{grid-template-columns:1fr}
+ .sidebar{border-right:0;border-bottom:1px solid var(--border)}
+ .menu{display:flex;overflow-x:auto}
+ .menu button{white-space:nowrap;width:auto}
+ .cards{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:500px){
+ .role-grid{grid-template-columns:1fr}
+ .logo{font-size:32px}
+ main{padding:13px}
+ .cards{gap:9px}
+ .card{padding:12px}
+ .stat{font-size:23px}
+}
+</style>
+</head>
+<body>
+
+<section id="choose">
+ <div class="welcome">
+  <div class="logo">🎓 EDU QUIZ</div>
+  <h1>Bilim olish — muvaffaqiyat sari qadam!</h1>
+  <p>O‘z rolingizni tanlang va platformaga kiring</p>
+  <div class="role-grid">
+   <div class="role" onclick="enterRole('admin')">
+    <div class="emoji">👑</div>
+    <h2>Administrator</h2>
+    <p>Platformani boshqarish</p>
+    <button class="admin-btn">Kirish</button>
+   </div>
+   <div class="role" onclick="enterRole('teacher')">
+    <div class="emoji">👨‍🏫</div>
+    <h2>O‘qituvchi</h2>
+    <p>Test yaratish va natijalarni ko‘rish</p>
+    <button class="teacher-btn">Kirish</button>
+   </div>
+   <div class="role" onclick="enterRole('student')">
+    <div class="emoji">🎒</div>
+    <h2>O‘quvchi</h2>
+    <p>Test ishlash va natijalarni ko‘rish</p>
+    <button class="student-btn">Kirish</button>
+   </div>
+   <div class="role" onclick="enterRole('parent')">
+    <div class="emoji">👨‍👩‍👦</div>
+    <h2>Ota-ona</h2>
+    <p>Farzandining bilimini nazorat qilish</p>
+    <button class="parent-btn">Kirish</button>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="app" class="hidden">
+ <header>
+  <div class="brand">🎓 EDU QUIZ</div>
+  <div class="header-right">
+   <span id="headerUser"></span>
+   <button class="gray" onclick="toggleTheme()">🌙 / ☀️</button>
+   <button class="danger" onclick="logout()">Chiqish</button>
+  </div>
+ </header>
+ <div class="layout">
+  <aside class="sidebar">
+   <div class="userbox">
+    <strong id="sideName"></strong>
+    <small id="sideRole"></small>
+   </div>
+   <div class="menu" id="menu"></div>
+  </aside>
+  <main><div id="content"></div></main>
+ </div>
+ <footer>EDU QUIZ © 2026 | Bilim olish — muvaffaqiyat sari qadam</footer>
+</section>
+
+<script>
+let data=JSON.parse(localStorage.getItem("edu_quiz_data")||
+ '{"tests":[],"users":[],"results":[]}');
+
+data.tests=data.tests||[];
+data.users=data.users||[];
+data.results=data.results||[];
+
+let current=null,page="home",activeTest=null,timer=null,timeLeft=0;
+let testFinished=false;
+
+const bank={
+"Matematika":[
+["5 + 7 = ?",["10","11","12","13"],2],
+["9 × 6 = ?",["45","54","56","63"],1],
+["100 : 4 = ?",["20","25","30","40"],1],
+["15 × 3 = ?",["30","45","50","60"],1],
+["Kvadratning nechta tomoni bor?",["3","4","5","6"],1],
+["12² nechaga teng?",["124","144","122","132"],1],
+["1 kilometr necha metr?",["100","500","1000","10000"],2],
+["50 ning 20 foizi?",["5","10","15","20"],1],
+["7 × 8 = ?",["54","56","64","48"],1],
+["Uchburchak burchaklari yig‘indisi?",["90°","180°","270°","360°"],1]
+],
+"Informatika":[
+["Kompyuterning miyasi nima?",["Monitor","Protsessor","Sichqoncha","Klaviatura"],1],
+["HTML nima?",["Dasturlash tili","Belgilash tili","Operatsion tizim","Brauzer"],1],
+["1 bayt necha bit?",["4","8","16","32"],1],
+["CSS nima uchun kerak?",["Dizayn","Hisoblash","Internet","Ovoz"],0],
+["Python nima?",["Brauzer","Dasturlash tili","Kompyuter","O‘yin"],1],
+["Klaviatura nima?",["Kiritish qurilmasi","Chiqarish qurilmasi","Xotira","Protsessor"],0],
+["RAM qanday xotira?",["Doimiy","Tezkor","Tashqi","Optik"],1],
+["Internet nima?",["Global tarmoq","Dastur","Qurilma","Fayl"],0],
+["CPU nimani bildiradi?",["Markaziy protsessor","Tezkor xotira","Monitor","Tarmoq"],0],
+["Brauzer nima?",["Internet sahifalarini ochuvchi dastur","Printer","Klaviatura","Antivirus"],0]
+],
+"Ona tili":[
+["O‘zbek tilida nechta unli tovush bor?",["5","6","7","8"],1],
+["Ot nimani bildiradi?",["Harakatni","Belgini","Shaxs va narsani","Miqdorni"],2],
+["Fe'l nimani bildiradi?",["Harakatni","Rangni","Narsani","Sonni"],0],
+["Sifat qanday so‘roqqa javob beradi?",["Kim?","Qanday?","Nechta?","Qayerda?"],1],
+["Gap boshida nima yoziladi?",["Kichik harf","Bosh harf","Raqam","Nuqta"],1],
+["Sinonim so‘zlar nima?",["Ma'nodosh","Zid ma'noli","Shakldosh","Qisqartma"],0],
+["Antonim so‘zlar nima?",["Ma'nodosh","Zid ma'noli","Shakldosh","Yangi so‘z"],1],
+["Olmosh qaysi so‘z turkumi?",["Mustaqil","Yordamchi","Undov","Bog‘lovchi"],0],
+["Darak gap oxirida nima qo‘yiladi?",["Vergul","Nuqta","Ikki nuqta","Tire"],1],
+["O‘zbek alifbosi qaysi yozuvga asoslangan?",["Lotin","Arab","Yunon","Hind"],0]
+],
+"Ingliz tili":[
+["Apple tarjimasi?",["Nok","Olma","Uzum","Anor"],1],
+["Book nima?",["Daftar","Kitob","Qalam","Stol"],1],
+["I ___ a student.",["am","is","are","be"],0],
+["He ___ my friend.",["am","are","is","be"],2],
+["Good morning tarjimasi?",["Xayrli tun","Xayrli tong","Xayr","Rahmat"],1],
+["Dog nima?",["Mushuk","It","Ot","Qush"],1],
+["One + two = ?",["Two","Three","Four","Five"],1],
+["Beautiful ma'nosi?",["Chiroyli","Katta","Kichik","Yomon"],0],
+["Go fe'lining o‘tgan zamoni?",["Goed","Going","Went","Goes"],2],
+["What is your name? tarjimasi?",["Yoshingiz nechada?","Ismingiz nima?","Qayerdansiz?","Nima qilyapsiz?"],1]
+],
+"Tarix":[
+["O‘zbekiston mustaqilligi qachon e'lon qilingan?",["1990","1991","1992","1993"],1],
+["Amir Temur qachon tug‘ilgan?",["1336","1405","1220","1500"],0],
+["Samarqand qaysi davlatda?",["Qozog‘iston","O‘zbekiston","Tojikiston","Turkmaniston"],1],
+["Jaloliddin Manguberdi kim bo‘lgan?",["Shoir","Sarkarda","Olim","Rassom"],1],
+["Buyuk Ipak yo‘li nima?",["Savdo yo‘li","Daryo","Tog‘","Shahar"],0],
+["O‘zbekiston Konstitutsiyasi qachon qabul qilingan?",["1-sentabr","8-dekabr","21-mart","9-may"],1],
+["Mirzo Ulug‘bek kim bo‘lgan?",["Astronom","Shoir","Sportchi","Sayyoh"],0],
+["Qadimgi Misr qaysi daryo bo‘yida?",["Nil","Amudaryo","Sirdaryo","Volga"],0],
+["Ikkinchi jahon urushi qachon tugagan?",["1941","1943","1945","1950"],2],
+["Bobur qaysi sulolaga asos solgan?",["Boburiylar","Temuriylar","Somoniylar","Qoraxoniylar"],0]
+],
+"Geografiya":[
+["Yer yuzidagi eng katta okean?",["Atlantika","Hind","Tinch","Shimoliy Muz"],2],
+["O‘zbekiston poytaxti?",["Samarqand","Buxoro","Toshkent","Andijon"],2],
+["Eng baland tog‘ cho‘qqisi?",["Everest","Elbrus","Kilimanjaro","Montblan"],0],
+["Yerning tabiiy yo‘ldoshi?",["Mars","Oy","Quyosh","Venera"],1],
+["Eng katta materik?",["Afrika","Yevrosiyo","Avstraliya","Antarktida"],1],
+["O‘zbekiston nechta davlat bilan chegaradosh?",["3","4","5","6"],2],
+["Dunyodagi eng katta issiq cho‘l?",["Sahroi Kabir","Gobi","Qizilqum","Kalahari"],0],
+["Amazonka qaysi materikda?",["Afrika","Osiyo","Janubiy Amerika","Yevropa"],2],
+["O‘zbekistonning asosiy daryolaridan biri?",["Nil","Amudaryo","Dunay","Amazonka"],1],
+["Yer o‘z o‘qi atrofida necha soatda aylanadi?",["12","24","30","48"],1]
+],
+"Fizika":[
+["Kuchning o‘lchov birligi?",["Metr","Nyuton","Vatt","Joul"],1],
+["Tezlik formulasi?",["S/t","m×v","F×s","t/s"],0],
+["Elektr toki kuchi birligi?",["Volt","Amper","Om","Vatt"],1],
+["Suv necha °C da qaynaydi?",["50","80","100","120"],2],
+["Yorug‘lik tezligi taxminan?",["300 000 km/s","1000 km/s","30 km/s","500 km/s"],0],
+["Massa birligi?",["Metr","Kilogramm","Sekund","Amper"],1],
+["Energiya birligi?",["Joul","Nyuton","Volt","Metr"],0],
+["Haroratni o‘lchaydigan asbob?",["Barometr","Termometr","Ampermetr","Dinamometr"],1],
+["Yerning tortish kuchi nima deyiladi?",["Gravitatsiya","Ishqalanish","Bosim","Elektr"],0],
+["Vaqtning asosiy birligi?",["Metr","Sekund","Kilogramm","Kelvin"],1]
+],
+"Biologiya":[
+["Qon aylanishini nima ta'minlaydi?",["O‘pka","Yurak","Jigar","Buyrak"],1],
+["Fotosintezda o‘simlik nima ajratadi?",["Kislorod","Azot","Vodorod","Metan"],0],
+["Insonda nechta o‘pka bor?",["1","2","3","4"],1],
+["Irsiy axborot asosan qayerda saqlanadi?",["DNKda","Suvda","Qonda","Suyakda"],0],
+["Baliqlar nima bilan nafas oladi?",["O‘pka","Jabra","Teri","Burun"],1],
+["O‘simlikning suv shimuvchi qismi?",["Barg","Ildiz","Gul","Meva"],1],
+["Inson tanasidagi eng katta organ?",["Yurak","Teri","Jigar","Miya"],1],
+["Qonning qizil rangini nima beradi?",["Gemoglobin","Suv","Kalsiy","Yog‘"],0],
+["Asalarilar nima ishlab chiqaradi?",["Sut","Asal","Moy","Tuz"],1],
+["Sutemizuvchilar bolalarini nima bilan oziqlantiradi?",["Sut","Suv","Barg","Don"],0]
+],
+"Kimyo":[
+["Suvning kimyoviy formulasi?",["CO2","H2O","O2","NaCl"],1],
+["Kislorod belgisi?",["K","O","H","N"],1],
+["Osh tuzining formulasi?",["H2O","NaCl","CO2","HCl"],1],
+["Vodorod belgisi?",["O","H","C","N"],1],
+["CO2 qanday gaz?",["Kislorod","Karbonat angidrid","Azot","Vodorod"],1],
+["Oltinning kimyoviy belgisi?",["Ag","Au","Fe","Cu"],1],
+["Temirning belgisi?",["Fe","F","Te","Ti"],0],
+["Atom tarkibiga nimalar kiradi?",["Proton, neytron, elektron","Faqat suv","Faqat gaz","Faqat elektron"],0],
+["Havoda eng ko‘p uchraydigan gaz?",["Kislorod","Azot","CO2","Vodorod"],1],
+["Kislota lakmusni qanday rangga o‘zgartiradi?",["Qizil","Ko‘k","Yashil","Oq"],0]
+],
+"Adabiyot":[
+["Alisher Navoiy kim?",["Shoir","Sportchi","Shifokor","Muhandis"],0],
+["O‘tkan kunlar muallifi?",["Cho‘lpon","Abdulla Qodiriy","Oybek","Navoiy"],1],
+["Abdulla Oripov kim?",["Shoir","Rassom","Olim","Sportchi"],0],
+["Xamsa asari muallifi?",["Alisher Navoiy","Bobur","Cho‘lpon","Oybek"],0],
+["Mehrobdan chayon muallifi?",["Abdulla Qodiriy","G‘afur G‘ulom","Oybek","Navoiy"],0],
+["Shum bola muallifi?",["G‘afur G‘ulom","Cho‘lpon","Bobur","Hamza"],0],
+["Boburnoma asarini kim yozgan?",["Bobur","Navoiy","Qodiriy","Oybek"],0],
+["Xalq og‘zaki ijodiga nima kiradi?",["Maqol va ertaklar","Faqat roman","Faqat drama","Faqat she'r"],0],
+["Kecha va kunduz romani muallifi?",["Cho‘lpon","Oybek","Navoiy","Qodiriy"],0],
+["O‘zbekiston madhiyasi matni muallifi?",["Abdulla Oripov","Erkin Vohidov","Cho‘lpon","Navoiy"],0]
+]
+};
+
+function save(){
+ localStorage.setItem("edu_quiz_data",JSON.stringify(data));
+}
+
+function seedTests(){
+ Object.keys(bank).forEach((fan,index)=>{
+  let test=data.tests.find(t=>t.id==="ready_"+fan);
+  if(!test){
+   data.tests.push({
+    id:"ready_"+fan,
+    title:fan+" testi",
+    subject:fan,
+    time:10,
+    code:"FAN"+String(index+1).padStart(2,"0"),
+    owner:0,
+    ownerName:"EDU QUIZ",
+    questions:bank[fan].map(q=>({
+     text:q[0],options:q[1],correct:q[2]
+    }))
+   });
+  }else{
+   test.code=test.code||"FAN"+String(index+1).padStart(2,"0");
+  }
+ });
+ save();
+}
+seedTests();
+
+function roleName(r){
+ return {
+  admin:"Administrator",
+  teacher:"O‘qituvchi",
+  student:"O‘quvchi",
+  parent:"Ota-ona"
+ }[r]||"Foydalanuvchi";
+}
+
+function enterRole(role){
+ let name=prompt("Ismingizni kiriting:");
+ if(!name||!name.trim())return;
+
+ let group="";
+ let childName="";
+
+ if(role==="student"||role==="teacher"){
+  group=prompt("Guruhingizni kiriting:")||"";
+ }
+
+ if(role==="parent"){
+  childName=prompt("Farzandingizning to‘liq ismini kiriting:");
+  if(!childName||!childName.trim())return;
+ }
+
+ current={
+  id:Date.now(),
+  name:name.trim(),
+  group,
+  childName:childName.trim(),
+  role
+ };
+
+ data.users.push(current);
+ save();
+
+ document.getElementById("choose").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+ document.getElementById("headerUser").textContent=current.name;
+ document.getElementById("sideName").textContent=current.name;
+ document.getElementById("sideRole").textContent=roleName(role);
+
+ makeMenu();
+ showPage("home");
+}
+
+function logout(){
+ clearInterval(timer);
+ activeTest=null;
+ current=null;
+ document.getElementById("app").classList.add("hidden");
+ document.getElementById("choose").classList.remove("hidden");
+}
+
+function makeMenu(){
+ let items=[["home","🏠 Bosh sahifa"]];
+
+ if(current.role==="admin")
+ items.push(
+  ["tests","📚 Barcha testlar"],
+  ["create","➕ Test yaratish"],
+  ["users","👥 Foydalanuvchilar"],
+  ["results","📊 Natijalar"]
+ );
+
+ if(current.role==="teacher")
+ items.push(
+  ["tests","📚 Testlar"],
+  ["create","➕ Test yaratish"],
+  ["results","📊 Natijalar"]
+ );
+
+ if(current.role==="student")
+ items.push(
+  ["tests","📚 Fanlar va testlar"],
+  ["join","🔑 Kod orqali kirish"],
+  ["results","🏆 Natijalar"]
+ );
+
+ if(current.role==="parent")
+ items.push(
+  ["parent","👨‍👩‍👦 Farzandim nazorati"],
+  ["results","📊 Farzandim natijalari"]
+ );
+
+ items.push(["profile","👤 Profil"]);
+
+ document.getElementById("menu").innerHTML=
+ items.map(x=>`
+  <button id="m-${x[0]}" onclick="showPage('${x[0]}')">
+   ${x[1]}
+  </button>
+ `).join("");
+}
+
+function showPage(p){
+ clearInterval(timer);
+ page=p;
+
+ document.querySelectorAll(".menu button").forEach(b=>b.classList.remove("active"));
+ let b=document.getElementById("m-"+p);
+ if(b)b.classList.add("active");
+
+ if(p==="home")homePage();
+ if(p==="tests")testsPage();
+ if(p==="create")createPage();
+ if(p==="users")usersPage();
+ if(p==="results")resultsPage();
+ if(p==="join")joinPage();
+ if(p==="profile")profilePage();
+ if(p==="parent")parentPage();
+}
+
+function visibleResults(){
+ if(current.role==="student")
+  return data.results.filter(r=>r.userId===current.id);
+
+ if(current.role==="parent")
+  return data.results.filter(r=>r.userId===current.childId);
+
+ if(current.role==="teacher")
+  return data.results.filter(r=>{
+   let t=data.tests.find(x=>x.id===r.testId);
+   return t&&(t.owner===current.id||t.owner===0);
+  });
+
+ return data.results;
+}
+
+function homePage(){
+ let tests=current.role==="teacher"
+  ?data.tests.filter(t=>t.owner===current.id||t.owner===0)
+  :data.tests;
+
+ let results=visibleResults();
+
+ document.getElementById("content").innerHTML=`
+ <h1>Assalomu alaykum, ${esc(current.name)}!</h1>
+ <p class="muted">${roleName(current.role)} paneliga xush kelibsiz.</p>
+
+ <div class="cards">
+  <div class="card">
+   <small>Testlar</small>
+   <div class="stat">${tests.length}</div>
+  </div>
+  <div class="card">
+   <small>Natijalar</small>
+   <div class="stat">${results.length}</div>
+  </div>
+  <div class="card">
+   <small>Foydalanuvchilar</small>
+   <div class="stat">${data.users.length}</div>
+  </div>
+  <div class="card">
+   <small>Fanlar</small>
+   <div class="stat">10</div>
+  </div>
+ </div>
+
+ <div class="panel">
+  <h2>📌 Tezkor bo‘limlar</h2>
+  <div class="actions">
+   ${current.role!=="parent"?`
+    <button class="green" onclick="showPage('tests')">Testlarni ko‘rish</button>
+   `:""}
+   ${current.role==="teacher"||current.role==="admin"?`
+    <button onclick="showPage('create')">Test yaratish</button>
+   `:""}
+   ${current.role==="student"?`
+    <button class="orange" onclick="showPage('join')">Kod bilan kirish</button>
+   `:""}
+   ${current.role==="parent"?`
+    <button class="pink" onclick="showPage('parent')">Farzandim nazorati</button>
+   `:""}
+   <button class="gray" onclick="showPage('results')">Natijalar</button>
+  </div>
+ </div>
+
+ <div class="panel">
+  <h2>🎓 EDU QUIZ</h2>
+  <p>10 ta fan va 100 ta tayyor savol sizni kutmoqda. Bilimingizni sinab ko‘ring!</p>
+ </div>`;
+}
+
+function testsPage(){
+ let tests=current.role==="teacher"
+  ?data.tests.filter(t=>t.owner===current.id||t.owner===0)
+  :data.tests;
+
+ document.getElementById("content").innerHTML=`
+ <h1>📚 Fanlar va testlar</h1>
+ <p class="muted">Har bir testning maxsus kodidan foydalanishingiz mumkin.</p>
+
+ <div class="cards">
+ ${tests.map(t=>`
+  <div class="card">
+   <h3>📘 ${esc(t.subject)}</h3>
+   <p>${esc(t.title)}</p>
+   <span class="tag">${t.questions.length} ta savol</span>
+   <span class="tag">${t.time} daqiqa</span>
+   <p><b>🔑 Test kodi: ${esc(t.code)}</b></p>
+   <div class="actions">
+    ${current.role==="student"?`
+     <button class="green" onclick="startTest('${t.id}')">Boshlash</button>
+    `:`
+     <button class="gray" onclick="copyCode('${t.code}')">Kod: ${esc(t.code)}</button>
+    `}
+    ${current.role==="admin"&&t.owner!==0?`
+     <button class="danger" onclick="deleteTest('${t.id}')">O‘chirish</button>
+    `:""}
+    ${current.role==="teacher"&&t.owner===current.id?`
+     <button class="danger" onclick="deleteTest('${t.id}')">O‘chirish</button>
+    `:""}
+   </div>
+  </div>
+ `).join("")}
+ </div>`;
+}
+
+function createPage(){
+ document.getElementById("content").innerHTML=`
+ <h1>➕ Test yaratish</h1>
+ <div class="panel">
+  <label>Test nomi</label>
+  <input id="testTitle" placeholder="Masalan: Matematika testi">
+
+  <label>Fan nomi</label>
+  <input id="testSubject" placeholder="Fan nomi">
+
+  <label>Vaqt (daqiqada)</label>
+  <input id="testTime" type="number" value="10" min="1">
+
+  <div id="questions"></div>
+
+  <button class="green" onclick="addQuestion()">+ Savol qo‘shish</button>
+  <button onclick="saveTest()">Testni saqlash</button>
+ </div>`;
+ addQuestion();
+}
+
+function addQuestion(){
+ let box=document.getElementById("questions");
+ if(!box)return;
+
+ let n=box.children.length+1;
+ let div=document.createElement("div");
+ div.className="question";
+
+ div.innerHTML=`
+ <h3>${n}-savol</h3>
+ <input class="qtext" placeholder="Savol matni">
+ <input class="opt" placeholder="1-javob">
+ <input class="opt" placeholder="2-javob">
+ <input class="opt" placeholder="3-javob">
+ <input class="opt" placeholder="4-javob">
+ <label>To‘g‘ri javob</label>
+ <select class="correct">
+  <option value="0">1-javob</option>
+  <option value="1">2-javob</option>
+  <option value="2">3-javob</option>
+  <option value="3">4-javob</option>
+ </select>`;
+
+ box.appendChild(div);
+}
+
+function saveTest(){
+ let title=document.getElementById("testTitle").value.trim();
+ let subject=document.getElementById("testSubject").value.trim();
+ let time=Number(document.getElementById("testTime").value);
+
+ let blocks=[...document.querySelectorAll("#questions .question")];
+
+ let questions=blocks.map(b=>({
+  text:b.querySelector(".qtext").value.trim(),
+  options:[...b.querySelectorAll(".opt")].map(x=>x.value.trim()),
+  correct:Number(b.querySelector(".correct").value)
+ }));
+
+ if(!title||!subject||!time||time<1||!questions.length||
+ questions.some(q=>!q.text||q.options.some(x=>!x))){
+  alert("Barcha maydonlarni to‘ldiring!");
+  return;
+ }
+
+ let code;
+ do{
+  code=Math.random().toString(36).slice(2,8).toUpperCase();
+ }while(data.tests.some(t=>t.code===code));
+
+ data.tests.push({
+  id:Date.now().toString(),
+  title,subject,time,questions,code,
+  owner:current.id,
+  ownerName:current.name
+ });
+
+ save();
+ alert("Test yaratildi! Test kodi: "+code);
+ showPage("tests");
+}
+
+function deleteTest(id){
+ if(!confirm("Testni o‘chirasizmi?"))return;
+ data.tests=data.tests.filter(t=>t.id!==id);
+ save();
+ testsPage();
+}
+
+function copyCode(code){
+ if(navigator.clipboard&&window.isSecureContext){
+  navigator.clipboard.writeText(code)
+   .then(()=>alert("Kod nusxalandi: "+code))
+   .catch(()=>prompt("Test kodi:",code));
+ }else{
+  prompt("Test kodi:",code);
+ }
+}
+
+function joinPage(){
+ document.getElementById("content").innerHTML=`
+ <h1>🔑 Kod orqali testga kirish</h1>
+ <div class="panel">
+  <p>O‘qituvchi bergan kodni kiriting.</p>
+  <input id="joinCode" placeholder="Test kodi">
+  <button onclick="joinTest()">Testga kirish</button>
+ </div>`;
+}
+
+function joinTest(){
+ let code=document.getElementById("joinCode").value.trim().toUpperCase();
+ let test=data.tests.find(t=>t.code===code);
+ if(!test){
+  alert("Test kodi topilmadi!");
+  return;
+ }
+ startTest(test.id);
+}
+
+function startTest(id){
+ let test=data.tests.find(t=>t.id===id);
+ if(!test)return;
+
+ clearInterval(timer);
+ activeTest=test;
+ testFinished=false;
+ timeLeft=test.time*60;
+
+ document.getElementById("content").innerHTML=`
+ <div style="max-width:750px;margin:auto">
+  <h1>${esc(test.title)}</h1>
+  <p>${esc(test.subject)}</p>
+  <p>🔑 Test kodi: ${esc(test.code)}</p>
+  <div class="timer" id="timer"></div>
+
+  ${test.questions.map((q,i)=>`
+   <div class="question">
+    <h3>${i+1}. ${esc(q.text)}</h3>
+    ${q.options.map((o,j)=>`
+     <label class="option">
+      <input type="radio" name="q${i}" value="${j}">
+      ${esc(o)}
+     </label>
+    `).join("")}
+   </div>
+  `).join("")}
+
+  <button class="green" onclick="finishTest()">Testni yakunlash</button>
+ </div>`;
+
+ updateTimer();
+
+ timer=setInterval(()=>{
+  timeLeft--;
+  updateTimer();
+
+  if(timeLeft<=0){
+   clearInterval(timer);
+   finishTest();
+  }
+ },1000);
+}
+
+function updateTimer(){
+ let el=document.getElementById("timer");
+ if(!el)return;
+
+ el.textContent="⏱ Qolgan vaqt: "+
+ Math.floor(timeLeft/60)+":"+
+ String(timeLeft%60).padStart(2,"0");
+}
+
+function finishTest(){
+ if(!activeTest||testFinished)return;
+
+ testFinished=true;
+ clearInterval(timer);
+
+ let correct=0,answered=0;
+
+ activeTest.questions.forEach((q,i)=>{
+  let a=document.querySelector(`input[name="q${i}"]:checked`);
+  if(a){
+   answered++;
+   if(Number(a.value)===q.correct)correct++;
+  }
+ });
+
+ let total=activeTest.questions.length;
+ let percent=Math.round(correct/total*100);
+
+ data.results.push({
+  id:Date.now(),
+  testId:activeTest.id,
+  userId:current.id,
+  name:current.name,
+  group:current.group,
+  test:activeTest.title,
+  subject:activeTest.subject,
+  correct,total,percent,
+  date:new Date().toLocaleString("uz-UZ")
+ });
+
+ save();
+ activeTest=null;
+
+ document.getElementById("content").innerHTML=`
+ <div class="panel" style="text-align:center">
+  <h1>🏆 Test yakunlandi!</h1>
+  <div class="stat" style="font-size:48px">${percent}%</div>
+  <h2>${correct} / ${total} ta to‘g‘ri javob</h2>
+  <p>Javob berilgan: ${answered} ta</p>
+  <button onclick="showPage('results')">Natijalarni ko‘rish</button>
+  <button class="gray" onclick="showPage('tests')">Testlarga qaytish</button>
+ </div>`;
+}
+
+function resultsPage(){
+ let results=visibleResults();
+
+ document.getElementById("content").innerHTML=`
+ <h1>🏆 Natijalar</h1>
+ <div class="panel">
+  <div class="table-wrap">
+   <table>
+    <tr>
+     ${current.role==="admin"||current.role==="teacher"?'<th>Ism</th>':""}
+     <th>Fan</th>
+     <th>Test</th>
+     <th>Natija</th>
+     <th>Foiz</th>
+     <th>Sana</th>
+    </tr>
+    ${results.map(r=>`
+     <tr>
+      ${current.role==="admin"||current.role==="teacher"?`<td>${esc(r.name)}</td>`:""}
+      <td>${esc(r.subject||"-")}</td>
+      <td>${esc(r.test)}</td>
+      <td>${r.correct}/${r.total}</td>
+      <td>${r.percent}%</td>
+      <td>${esc(r.date)}</td>
+     </tr>
+    `).join("")}
+   </table>
+  </div>
+  ${results.length?"":"Hozircha natijalar mavjud emas."}
+ </div>`;
+}
+
+function usersPage(){
+ document.getElementById("content").innerHTML=`
+ <h1>👥 Foydalanuvchilar</h1>
+ <div class="panel">
+  <div class="table-wrap">
+   <table>
+    <tr><th>Ism</th><th>Guruh</th><th>Rol</th></tr>
+    ${data.users.map(u=>`
+     <tr>
+      <td>${esc(u.name)}</td>
+      <td>${esc(u.group||"-")}</td>
+      <td>${roleName(u.role)}</td>
+     </tr>
+    `).join("")}
+   </table>
+  </div>
+ </div>`;
+}
+
+function parentPage(){
+ let child=data.users.find(u=>u.id===current.childId&&u.role==="student");
+
+ if(!child){
+  document.getElementById("content").innerHTML=`
+   <h1>👨‍👩‍👦 Ota-ona nazorati</h1>
+   <div class="panel">
+    <p>Farzandingizni topish uchun uning ro‘yxatdan o‘tgan ismini tanlang.</p>
+    <select id="childSelect">
+     <option value="">Farzandni tanlang</option>
+     ${data.users.filter(u=>u.role==="student").map(u=>`
+      <option value="${u.id}">${esc(u.name)} - ${esc(u.group||"Guruh yo‘q")}</option>
+     `).join("")}
+    </select>
+    <button class="pink" onclick="connectChild()">Farzandni tanlash</button>
+   </div>`;
+  return;
+ }
+
+ let results=data.results.filter(r=>r.userId===child.id);
+ let average=results.length?
+  Math.round(results.reduce((s,r)=>s+r.percent,0)/results.length):0;
+
+ document.getElementById("content").innerHTML=`
+ <h1>👨‍👩‍👦 Ota-ona nazorati</h1>
+
+ <div class="panel">
+  <h2>🎒 ${esc(child.name)}</h2>
+  <p>Guruh: ${esc(child.group||"Ko‘rsatilmagan")}</p>
+  <button class="gray" onclick="changeChild()">Boshqa farzandni tanlash</button>
+ </div>
+
+ <div class="cards">
+  <div class="card">
+   <small>Farzand</small>
+   <div class="stat" style="font-size:19px">${esc(child.name)}</div>
+  </div>
+  <div class="card">
+   <small>Ishlangan testlar</small>
+   <div class="stat">${results.length}</div>
+  </div>
+  <div class="card">
+   <small>O‘rtacha natija</small>
+   <div class="stat">${average}%</div>
+  </div>
+  <div class="card">
+   <small>Holati</small>
+   <div class="stat" style="font-size:19px">
+    ${average>=70?"Yaxshi":results.length?"Oshirish kerak":"Boshlamagan"}
+   </div>
+  </div>
+ </div>
+
+ <div class="panel">
+  <h2>📊 O‘zlashtirish ko‘rsatkichi</h2>
+  <div class="progress"><div style="width:${average}%"></div></div>
+  <p>${average}% o‘rtacha natija</p>
+ </div>
+
+ <div class="panel">
+  <h2>📝 Farzandimning test natijalari</h2>
+  <div class="table-wrap">
+   <table>
+    <tr>
+     <th>Fan</th><th>Test</th><th>Natija</th><th>Foiz</th><th>Sana</th>
+    </tr>
+    ${results.map(r=>`
+     <tr>
+      <td>${esc(r.subject)}</td>
+      <td>${esc(r.test)}</td>
+      <td>${r.correct}/${r.total}</td>
+      <td>${r.percent}%</td>
+      <td>${esc(r.date)}</td>
+     </tr>
+    `).join("")}
+   </table>
+  </div>
+  ${results.length?"":"Hozircha farzandingiz test ishlamagan."}
+ </div>`;
+}
+
+function connectChild(){
+ let id=Number(document.getElementById("childSelect").value);
+ let child=data.users.find(u=>u.id===id&&u.role==="student");
+
+ if(!child){
+  alert("Farzandni tanlang!");
+  return;
+ }
+
+ current.childId=child.id;
+ save();
+ parentPage();
+}
+
+function changeChild(){
+ current.childId=null;
+ save();
+ parentPage();
+}
+
+function profilePage(){
+ document.getElementById("content").innerHTML=`
+ <h1>👤 Mening profilim</h1>
+ <div class="panel">
+  <h2>${esc(current.name)}</h2>
+  <p>Rol: ${roleName(current.role)}</p>
+  <p>Guruh: ${esc(current.group||"Ko‘rsatilmagan")}</p>
+  ${current.role==="parent"?`
+   <p>Farzand: ${
+    esc(data.users.find(u=>u.id===current.childId)?.name||"Tanlanmagan")
+   }</p>
+  `:""}
+ </div>`;
+}
+
+function toggleTheme(){
+ document.body.classList.toggle("dark");
+ localStorage.setItem(
+  "edu_theme",
+  document.body.classList.contains("dark")?"dark":"light"
+ );
+}
+
+function esc(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
+}
+
+if(localStorage.getItem("edu_theme")==="dark"){
+ document.body.classList.add("dark");
+}
+</script>
+</body>
+</html>
